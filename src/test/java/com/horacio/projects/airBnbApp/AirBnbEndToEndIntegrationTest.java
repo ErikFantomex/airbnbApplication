@@ -92,6 +92,13 @@ class AirBnbEndToEndIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.accessToken").isNotEmpty());
 
+        RefreshTokenRequestDto accessTokenAsRefresh = new RefreshTokenRequestDto();
+        accessTokenAsRefresh.setRefreshToken(accessToken);
+        mockMvc.perform(post("/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(accessTokenAsRefresh)))
+                .andExpect(status().isUnauthorized());
+
         // 4. GUEST cannot access /admin/hotels before becoming host
         HotelDto hotelDto = buildHotelDto("Hotel Paraíso", "Cancun");
         mockMvc.perform(post("/admin/hotels")
