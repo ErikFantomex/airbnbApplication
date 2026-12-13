@@ -39,6 +39,25 @@ export class AuthService {
       );
   }
 
+  refreshAccessToken(): Observable<ApiResponse<LoginResponse>> {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) {
+      this.clearTokens();
+      return new Observable<ApiResponse<LoginResponse>>((subscriber) => {
+        subscriber.error(new Error('No refresh token'));
+      });
+    }
+
+    return this.http
+      .post<ApiResponse<LoginResponse>>(`${this.apiBase}/auth/refresh`, { refreshToken })
+      .pipe(
+        tap((res) => {
+          localStorage.setItem('accessToken', res.data.accessToken);
+          localStorage.setItem('refreshToken', res.data.refreshToken);
+        })
+      );
+  }
+
   signup(name: string, email: string, password: string): Observable<ApiResponse<User>> {
     return this.http.post<ApiResponse<User>>(`${this.apiBase}/auth/signup`, {
       name,

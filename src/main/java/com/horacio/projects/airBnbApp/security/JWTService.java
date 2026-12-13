@@ -55,4 +55,16 @@ public class JWTService {
                 .getPayload();
         return Long.valueOf(claims.getSubject());
     }
+
+    public Long getUserIdFromRefreshToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSecretKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        if (!"refresh".equals(claims.get("type", String.class))) {
+            throw new io.jsonwebtoken.JwtException("Invalid refresh token");
+        }
+        return Long.valueOf(claims.getSubject());
+    }
 }
