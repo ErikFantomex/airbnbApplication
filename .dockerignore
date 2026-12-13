@@ -1,0 +1,9 @@
+target/
+.git/
+.gitignore
+*.iml
+.idea/
+.vscode/
+.env
+nbactions.xml
+nb-configuration.xml
